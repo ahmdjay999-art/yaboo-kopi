@@ -27,6 +27,7 @@ def generate_yaboo_pos_dataset(total_days: int = 135, seed: int = 42) -> pd.Data
     payment_methods = ["QRIS", "Tunai", "Transfer"]
     sample_names = ["Rizky", "Aulia", "Fajar", "Nadia", "Bima", "Siti", "Dimas", None, None]
 
+    # Jam sibuk kedai kopi (pagi 08-10 dan sore-malam 16-21 lebih sering muncul)
     operating_hours = list(range(8, 23))
     hour_weights = [0.06, 0.07, 0.05, 0.04, 0.05, 0.06, 0.05, 0.06, 0.09, 0.10, 0.10, 0.10, 0.09, 0.05, 0.03]
 
@@ -38,6 +39,7 @@ def generate_yaboo_pos_dataset(total_days: int = 135, seed: int = 42) -> pd.Data
         is_weekend = current_date.weekday() >= 4
         daily_trx_count = random.randint(10, 14) if is_weekend else random.randint(6, 10)
 
+        # Bangkitkan jam transaksi terurut dalam satu hari
         hours_today = sorted(random.choices(operating_hours, weights=hour_weights, k=daily_trx_count))
 
         for hour in hours_today:
@@ -74,15 +76,12 @@ def generate_yaboo_pos_dataset(total_days: int = 135, seed: int = 42) -> pd.Data
 
 
 if __name__ == "__main__":
-    ds_dir = os.path.dirname(os.path.abspath(__file__))
-    backend_dir = os.path.abspath(os.path.join(ds_dir, "..", ".."))
-    output_csv = os.path.join(backend_dir, "data", "processed", "synthetic_pos_yaboo_1200.csv")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    output_csv = os.path.join(base_dir, "synthetic_pos_yaboo_1200.csv")
 
-    os.makedirs(os.path.dirname(output_csv), exist_ok=True)
     df_hasil = generate_yaboo_pos_dataset(total_days=135)
     df_hasil.to_csv(output_csv, index=False)
 
     print("=== GENERATOR DATASET SINTETIS YABOO KOPI (+ KOLOM JAM) SELESAI ===")
     print(f"Total Baris   : {len(df_hasil)} baris transaksi")
-    print(f"Disimpan ke   : {output_csv}")
     print(df_hasil[["transaction_id", "tanggal", "jam", "nama_produk", "qty", "total_transaksi"]].head())

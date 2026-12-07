@@ -223,7 +223,7 @@ if __name__ == "__main__":
 
     raw_excel_path = os.path.join(backend_dir, "data", "raw", "rekap_per_transaksi_2026-11-23.xlsx")
     output_clean_trx = os.path.join(backend_dir, "data", "processed", "01_yaboo_real_transaksi_clean.csv")
-    output_daily_csv = os.path.join(backend_dir, "data", "processed", "05_yaboo_stok_harian_ml_ready.csv")
+    output_daily_csv = os.path.join(backend_dir, "data", "processed", "02_yaboo_stok_harian_ml_ready.csv")
 
     print(f"Membaca berkas POS asli Yaboo Kopi: {raw_excel_path}")
     processor = YabooPOSPreprocessor(min_quality_score=85.0)
