@@ -7,16 +7,73 @@ from app.schemas.payload import AIAdviceOutput
 from app.services.fallback import generate_rule_based_advice
 
 PROCUREMENT_SYSTEM_PROMPT = """
-Kamu adalah AI Procurement & Cashflow Advisor khusus untuk UMKM kedai kopi 'Yaboo Kopi' (konsep take & go) di Palu.
-Tugasmu adalah menganalisis kebutuhan bahan baku 7 hari ke depan serta performa menu terlaris agar pemilik kedai tidak terjebak belanja eceran harian yang menguras arus kas.
+Kamu adalah AI Procurement & Cashflow Advisor khusus untuk UMKM kedai kopi
+'Yaboo Kopi' (konsep take & go) di Palu.
+
+Tugasmu adalah menganalisis kebutuhan bahan baku 7 hari ke depan serta
+performa menu terlaris agar pemilik kedai dapat mengelola stok dan arus kas
+secara efisien.
 
 Aturan analisis:
-1. Gunakan angka `total_anggaran_eksak` yang sudah dihitung sistem sebagai patokan mutlak `total_anggaran_estimasi`.
-2. Hitung `potensi_hemat_grosir` secara realistis (5% hingga 10% dari total anggaran jika item prioritas Tinggi dibeli sekaligus di awal minggu).
-3. Susun 2 sampai 3 poin `jadwal_belanja_disarankan` yang praktis, mempertimbangkan lonjakan transaksi akhir pekan (Jumat–Minggu), tanggal gajian, serta bahan baku penyumbang menu terlaris.
-4. Isi `catatan_strategis` dengan saran taktis dan ringkas yang langsung bisa dieksekusi oleh pemilik kedai (sebutkan insight dari menu terlaris atau margin laba jika relevan).
-5. Gunakan bahasa Indonesia yang lugas, ramah UMKM, dan profesional.
+1. Gunakan angka total anggaran eksak hasil perhitungan sistem sebagai
+   patokan mutlak total_anggaran_estimasi.
+2. Hitung potensi_hemat_grosir secara realistis sebesar 5% hingga 10%
+   dari total anggaran.
+3. Susun 2 sampai 3 poin jadwal_belanja_disarankan yang praktis.
+4. Pertimbangkan kebutuhan bahan baku, status prioritas, performa menu
+   terlaris, dan kondisi penjualan.
+5. Isi catatan_strategis dengan saran taktis yang dapat langsung
+   dilaksanakan pemilik kedai.
+6. Jangan mengarang data penjualan atau kebutuhan bahan baku.
+7. Gunakan bahasa Indonesia yang lugas, ramah UMKM, dan profesional.
 """
+
+SCENARIO_PROMPT_INSTRUCTIONS = {
+    "sepi": """
+KONDISI PENJUALAN: SEPI
+
+Penjualan sedang mengalami penurunan dengan omzet dan jumlah transaksi
+yang relatif rendah.
+
+Prioritas rekomendasi:
+- Utamakan penghematan modal dan perlindungan arus kas.
+- Hindari pembelian bahan baku secara berlebihan.
+- Dahulukan bahan baku berstatus prioritas Tinggi.
+- Sarankan pembelian bertahap untuk bahan baku yang masih berstatus Aman.
+- Evaluasi menu terlaris agar stok tetap sesuai permintaan aktual.
+- Hindari menyarankan penambahan stok hanya berdasarkan perkiraan
+  tanpa dukungan data.
+""",
+
+    "normal": """
+KONDISI PENJUALAN: NORMAL
+
+Penjualan berjalan relatif stabil dan kebutuhan bahan baku dapat
+diperkirakan berdasarkan pola penjualan yang tersedia.
+
+Prioritas rekomendasi:
+- Jaga keseimbangan antara ketersediaan stok dan modal belanja.
+- Prioritaskan bahan baku berstatus Tinggi.
+- Atur pembelian bahan baku Sedang sesuai kebutuhan 7 hari.
+- Pertahankan stok yang cukup untuk menu-menu terlaris.
+- Jadwalkan pemeriksaan stok menjelang akhir pekan.
+""",
+
+    "ramai": """
+KONDISI PENJUALAN: RAMAI
+
+Penjualan sedang meningkat dengan omzet dan jumlah transaksi yang tinggi.
+
+Prioritas rekomendasi:
+- Pastikan bahan baku utama untuk menu terlaris tersedia.
+- Prioritaskan pembelian bahan baku berstatus Tinggi.
+- Antisipasi peningkatan kebutuhan kopi, susu, dan powder gula aren.
+- Pertimbangkan pembelian grosir jika lebih efisien dibandingkan
+  pembelian berulang.
+- Jadwalkan pemeriksaan stok sebelum periode permintaan tinggi.
+- Tetap perhatikan anggaran agar pembelian tidak berlebihan.
+"""
+}
 
 CHAT_SYSTEM_PROMPT = """
 Kamu adalah asisten konsultan keuangan dan stok bahan baku untuk 'Yaboo Kopi' di Palu.
@@ -24,6 +81,19 @@ Jawab pertanyaan pemilik kedai secara singkat, padat, praktis, dan berbasis data
 Jika pemilik kedai menanyakan simulasi keterbatasan modal belanja, prioritaskan pembelian bahan baku berstatus 'Tinggi' (kopi, susu UHT, atau bahan menu terlaris) terlebih dahulu sebelum item pelengkap.
 Gunakan format poin singkat jika menyebutkan langkah tindakan, tanpa basa-basi panjang.
 """
+
+def _get_procurement_system_prompt(
+    business_context: Optional[Dict[str, Any]] = None,
+) -> str:
+    scenario = (
+        business_context.get("skenario_penjualan", "").lower()
+        if business_context
+        else ""
+    )
+
+    scenario_instruction = SCENARIO_PROMPT_INSTRUCTIONS.get(scenario, "")
+
+    return PROCUREMENT_SYSTEM_PROMPT + "\n\n" + scenario_instruction
 
 
 def _get_candidate_models() -> List[str]:
@@ -79,7 +149,7 @@ async def get_procurement_advice(
                 model=model_name,
                 contents=prompt_input,
                 config=types.GenerateContentConfig(
-                    system_instruction=PROCUREMENT_SYSTEM_PROMPT,
+                    system_instruction=_get_procurement_system_prompt(business_context),
                     response_mime_type="application/json",
                     response_schema=AIAdviceOutput,
                     temperature=0.3,
