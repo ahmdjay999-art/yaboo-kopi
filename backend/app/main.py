@@ -3,11 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.routes.endpoints import router as api_router
 
+
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.1.0-setup",
     description="Backend API untuk Prediksi Stok & AI Procurement Advisor UMKM Yaboo Kopi",
 )
+
 
 app.add_middleware(
     CORSMiddleware,
