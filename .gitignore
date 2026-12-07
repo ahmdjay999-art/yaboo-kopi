@@ -30,7 +30,3 @@ Thumbs.db
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-.venv/
-backend/.venv/
-backend/data/raw/
-*.xlsx
