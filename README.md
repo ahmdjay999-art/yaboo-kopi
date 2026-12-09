@@ -65,3 +65,60 @@ The project does not include real-time POS integration, native mobile applicatio
 ## Project Status
 
 In Development — Asah 2026
+
+
+## Pengujian GenAI dan System Prompt
+
+Pengujian dilakukan untuk memastikan AI Procurement & Cashflow Advisor dapat memberikan rekomendasi pengadaan bahan baku berdasarkan tiga kondisi penjualan Yaboo Kopi, yaitu sepi, normal, dan ramai.
+
+### 1. Pengujian Variasi Skenario Penjualan
+
+Pengujian menggunakan data simulasi dengan rincian berikut:
+
+| Parameter | Sepi | Normal | Ramai |
+|---|---:|---:|---:|
+| Total omzet | Rp3.500.000 | Rp7.000.000 | Rp12.000.000 |
+| Jumlah transaksi | 70 | 140 | 240 |
+| Jumlah bahan baku | 5 | 5 | 5 |
+
+Setiap skenario memiliki instruksi system prompt tambahan yang disesuaikan dengan kondisi penjualan.
+
+Hasil pengujian pemilihan system prompt:
+
+| Skenario | Hasil |
+|---|---|
+| Sepi | Berhasil |
+| Normal | Berhasil |
+| Ramai | Berhasil |
+
+### 2. Pengujian Gemini API
+
+Ketiga skenario diuji menggunakan Gemini API dengan hasil berikut:
+
+| Skenario | Sumber Respons | Total Anggaran | Potensi Hemat |
+|---|---|---:|---:|
+| Sepi | gemini_live | Rp440.000 | Rp22.000 (5%) |
+| Normal | gemini_live | Rp919.600 | Rp64.372 (7%) |
+| Ramai | gemini_live | Rp1.576.500 | Rp126.120 (8%) |
+
+Model `gemini-3.6-flash` berhasil menghasilkan respons setelah beberapa model kandidat sebelumnya mengalami `ServerError`.
+
+Respons yang dihasilkan mencakup ringkasan kondisi penjualan, jadwal belanja yang disarankan, estimasi anggaran, potensi penghematan grosir, dan catatan strategis.
+
+### 3. Pengujian Fallback API Timeout
+
+Pengujian fallback dilakukan menggunakan simulasi `TimeoutError` dengan mock, tanpa mengirim permintaan ke Gemini API sungguhan.
+
+Hasil pengujian:
+
+| Parameter | Hasil |
+|---|---|
+| Simulasi kondisi | TimeoutError |
+| Sumber respons | rule_based_fallback |
+| Total anggaran | Rp643.000 |
+| Rekomendasi belanja | Tersedia |
+| Status pengujian | Berhasil |
+
+Ketika Gemini API mengalami timeout, sistem berhasil beralih ke fungsi `generate_rule_based_advice()` sehingga rekomendasi tetap dapat diberikan tanpa bergantung pada layanan AI eksternal.
+
+**Catatan:** Seluruh angka omzet, transaksi, dan kebutuhan bahan baku pada pengujian skenario merupakan data simulasi, bukan data transaksi aktual Yaboo Kopi.
