@@ -66,6 +66,22 @@ The project does not include real-time POS integration, native mobile applicatio
 
 In Development — Asah 2026
 
+## Backend API & Deployment
+
+- **Base URL:** `https://yaboo-kopi-production.up.railway.app`
+- **Swagger Docs:** `https://yaboo-kopi-production.up.railway.app/docs`
+
+### Endpoints
+- `GET /` — Health check
+- `POST /api/v1/analyze-pos` — Upload CSV transaksi POS & prediksi stok 7 hari
+- `POST /api/v1/chat-advisor` — Konsultasi stok & strategi bisnis (Gemini AI + fallback)
+
+### Run Locally
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8080
+```
 
 ## Pengujian GenAI dan System Prompt
 
