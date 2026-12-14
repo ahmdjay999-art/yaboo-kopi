@@ -5,7 +5,6 @@ import {
   ChartNoAxesCombined,
   Package,
   Bot,
-  Coffee,
 } from 'lucide-react';
 
 const menus = [
@@ -19,16 +18,28 @@ const menus = [
 function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="sidebar">
+      {/* BRAND LOGO */}
       <div className="brand">
         <div className="brand-icon">
-          <Coffee size={23} />
+          <img
+            src="/images/yaboo_logo.jpeg"
+            alt="Logo Yaboo Kopi"
+            style={{
+              width: 46,
+              height: 46,
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
         </div>
+
         <div>
           <h2>Yaboo Kopi</h2>
           <span>Analytics</span>
         </div>
       </div>
 
+      {/* MAIN NAVIGATION */}
       <div className="sidebar-section">
         <span className="sidebar-label">MENU UTAMA</span>
 
@@ -39,6 +50,7 @@ function Sidebar({ activePage, onNavigate }) {
             return (
               <button
                 key={menu.id}
+                type="button"
                 className={`menu-item ${
                   activePage === menu.id ? 'active' : ''
                 }`}
@@ -52,6 +64,7 @@ function Sidebar({ activePage, onNavigate }) {
         </nav>
       </div>
 
+      {/* SIDEBAR FOOTER */}
       <div className="sidebar-footer">
         <span>Yaboo Kopi Analytics</span>
         <small>Project A26-CS216</small>
