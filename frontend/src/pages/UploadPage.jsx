@@ -8,12 +8,16 @@ import {
   X,
 } from 'lucide-react';
 
-import { parseCSV } from '../services/csvParser';
+import { analyzePOS } from '../services/apiService';
 
-function UploadPage({ onFileUploaded }) {
+function UploadPage({
+  onAnalysisReady,
+  analysisData,
+  uploadedFileName,
+}) {
   const inputRef = useRef(null);
 
-  const [fileData, setFileData] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
 
@@ -21,43 +25,24 @@ function UploadPage({ onFileUploaded }) {
     if (!file) return;
 
     setError('');
-    setFileData(null);
 
-    if (!file.name.toLowerCase().endsWith('.csv')) {
+    const allowedExtensions = ['csv', 'xlsx', 'xls'];
+    const extension = file.name.split('.').pop()?.toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
       setStatus('error');
-      setError('Format file harus CSV.');
+      setError('Format file harus CSV, XLSX, atau XLS.');
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size === 0) {
       setStatus('error');
-      setError('Ukuran file maksimal 10 MB.');
+      setError('File yang dipilih kosong.');
       return;
     }
 
-    setStatus('loading');
-
-    try {
-      const text = await file.text();
-      const parsed = parseCSV(text);
-
-      if (parsed.headers.length === 0 || parsed.rows.length === 0) {
-        throw new Error('File CSV tidak memiliki data yang dapat dibaca.');
-      }
-
-      const result = {
-        fileName: file.name,
-        headers: parsed.headers,
-        rows: parsed.rows,
-      };
-
-      setFileData(result);
-      setStatus('success');
-      onFileUploaded(result);
-    } catch (err) {
-      setStatus('error');
-      setError(err.message || 'Gagal membaca file CSV.');
-    }
+    setSelectedFile(file);
+    setStatus('idle');
   }
 
   function handleInputChange(event) {
@@ -70,11 +55,33 @@ function UploadPage({ onFileUploaded }) {
     handleFile(event.dataTransfer.files?.[0]);
   }
 
+  async function handleUpload() {
+    if (!selectedFile || status === 'loading') return;
+
+    setStatus('loading');
+    setError('');
+
+    try {
+      const result = await analyzePOS(selectedFile);
+
+      if (result.status !== 'success') {
+        throw new Error('Backend tidak mengembalikan status sukses.');
+      }
+
+      onAnalysisReady(result, selectedFile.name);
+      setStatus('success');
+    } catch (err) {
+      setStatus('error');
+      setError(err.message || 'Gagal menghubungi backend.');
+    }
+  }
+
   function clearFile() {
-    setFileData(null);
+    if (status === 'loading') return;
+
+    setSelectedFile(null);
     setStatus('idle');
     setError('');
-    onFileUploaded(null);
   }
 
   return (
@@ -82,13 +89,16 @@ function UploadPage({ onFileUploaded }) {
       <div className="page-header">
         <div>
           <h1>Upload Transaksi</h1>
-          <p>Unggah data transaksi Yaboo Kopi dalam format CSV.</p>
+          <p>
+            Unggah data transaksi Yaboo Kopi untuk dianalisis
+            oleh sistem.
+          </p>
         </div>
       </div>
 
       <div className="content-card upload-card">
         <div className="section-heading">
-          <h3>Unggah File CSV</h3>
+          <h3>Unggah File Transaksi POS</h3>
         </div>
 
         <div
@@ -104,29 +114,70 @@ function UploadPage({ onFileUploaded }) {
           <p>Tarik file ke sini atau pilih dari perangkat.</p>
 
           <button
+            type="button"
             className="primary-button"
+            disabled={status === 'loading'}
             onClick={() => inputRef.current?.click()}
           >
-            Pilih File CSV
+            Pilih File
           </button>
 
           <input
             ref={inputRef}
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,.xlsx,.xls"
             hidden
+            disabled={status === 'loading'}
             onChange={handleInputChange}
           />
 
           <span className="upload-hint">
-            Format CSV · Maksimal 10 MB
+            CSV, XLSX, XLS
           </span>
         </div>
+
+        {selectedFile && (
+          <div className="upload-result">
+            <div className="result-header">
+              <div className="result-file">
+                <FileSpreadsheet size={24} />
+                <div>
+                  <strong>{selectedFile.name}</strong>
+                  <p>
+                    {(selectedFile.size / 1024).toFixed(2)} KB
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="icon-button"
+                onClick={clearFile}
+                disabled={status === 'loading'}
+                title="Hapus file"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="primary-button"
+              onClick={handleUpload}
+              disabled={status === 'loading'}
+            >
+              {status === 'loading'
+                ? 'Sedang menganalisis...'
+                : 'Analisis Data POS'}
+            </button>
+          </div>
+        )}
 
         {status === 'loading' && (
           <div className="status-message">
             <span className="loader" />
-            Sedang membaca file CSV...
+            File sedang dikirim dan diproses oleh backend.
+            Proses ini mungkin membutuhkan waktu.
           </div>
         )}
 
@@ -137,57 +188,27 @@ function UploadPage({ onFileUploaded }) {
           </div>
         )}
 
-        {status === 'success' && fileData && (
-          <div className="upload-result">
-            <div className="result-header">
-              <div className="result-file">
-                <FileSpreadsheet size={24} />
-                <div>
-                  <strong>{fileData.fileName}</strong>
-                  <p>{fileData.rows.length} baris data</p>
-                </div>
-              </div>
+        {status === 'success' && (
+          <div className="success-message">
+            <CheckCircle2 size={19} />
+            Analisis berhasil diterima dari backend.
+            Hasilnya sudah tersedia di Dashboard.
+          </div>
+        )}
 
-              <button
-                className="icon-button"
-                onClick={clearFile}
-                title="Hapus file"
-              >
-                <X size={19} />
-              </button>
-            </div>
-
-            <div className="success-message">
-              <CheckCircle2 size={19} />
-              File berhasil dibaca dan siap untuk diintegrasikan.
-            </div>
-
-            <div className="preview-heading">
-              <h3>Preview Data</h3>
-              <span>
-                Menampilkan {Math.min(fileData.rows.length, 5)} baris pertama
-              </span>
-            </div>
-
-            <div className="table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    {fileData.headers.map((header, index) => (
-                      <th key={index}>{header}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {fileData.rows.slice(0, 5).map((row, index) => (
-                    <tr key={index}>
-                      {row.map((cell, cellIndex) => (
-                        <td key={cellIndex}>{cell || '—'}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {analysisData && (
+          <div className="transaction-status success">
+            <span className="transaction-status-dot" />
+            <div>
+              <strong>
+                Analisis terakhir: {uploadedFileName}
+              </strong>
+              <p>
+                Total omzet: Rp{' '}
+                {Number(
+                  analysisData.total_omset_periode || 0,
+                ).toLocaleString('id-ID')}
+              </p>
             </div>
           </div>
         )}
