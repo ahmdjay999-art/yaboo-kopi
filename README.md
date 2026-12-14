@@ -72,7 +72,6 @@ In Development — Asah 2026
 - **Swagger Docs:** `https://yaboo-kopi-production.up.railway.app/docs`
 
 ### Endpoints
-- `GET /` — Health check
 - `POST /api/v1/analyze-pos` — Upload CSV transaksi POS & prediksi stok 7 hari
 - `POST /api/v1/chat-advisor` — Konsultasi stok & strategi bisnis (Gemini AI + fallback)
 
