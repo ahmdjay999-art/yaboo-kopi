@@ -72,9 +72,11 @@ function AIAdvisorPage({ analysis }) {
     <div style={{ display: 'grid', gap: 22 }}>
       <header>
         <span style={{ color: '#d97736', fontSize: 12, fontWeight: 700 }}>
-          ARTIFICIAL INTELLIGENCE
+          KONSULTASI BISNIS
         </span>
+
         <h1 style={{ margin: '7px 0' }}>AI Advisor</h1>
+
         <p style={{ color: '#777', margin: 0 }}>
           Konsultasikan kondisi bisnis dan kebutuhan pengadaan bahan baku
           berdasarkan hasil analisis POS.
@@ -104,9 +106,12 @@ function AIAdvisorPage({ analysis }) {
         </div>
 
         <div>
-          <h3 style={{ margin: '0 0 5px' }}>Yaboo AI Business Advisor</h3>
+          <h3 style={{ margin: '0 0 5px' }}>
+            Yaboo AI Business Advisor
+          </h3>
+
           <p style={{ margin: 0, color: '#777', fontSize: 13 }}>
-            Asisten analisis bisnis yang terhubung dengan backend Yaboo Kopi.
+            Asisten cerdas perencanaan stok dan arus kas Yaboo Kopi.
           </p>
         </div>
       </section>
@@ -159,6 +164,7 @@ function AIAdvisorPage({ analysis }) {
             }}>
               <Bot size={45} color="#d97736" />
               <h3>Halo! Ada yang bisa saya bantu?</h3>
+
               <p style={{ color: '#888', lineHeight: 1.7 }}>
                 Ajukan pertanyaan seputar penjualan, kebutuhan bahan baku,
                 dan rekomendasi pengadaan.
@@ -328,7 +334,7 @@ function AIAdvisorPage({ analysis }) {
       </section>
 
       <p style={{ color: '#999', fontSize: 12 }}>
-        Jawaban AI dihasilkan melalui backend Yaboo Kopi.
+        Jawaban AI dihasilkan melalui layanan Yaboo Kopi.
         Informasi analisis POS terakhir disertakan sebagai konteks
         apabila tersedia.
       </p>

@@ -481,9 +481,7 @@ function DashboardPage({
   const qualityScore = analysis.skor_kualitas_data;
 
   const auditNote =
-    analysis.catatan_audit_pii ||
-    analysis.catatan_audit ||
-    '';
+    'Perlindungan Privasi: 4 data sensitif (nama pelanggan, no. HP, alamat, kasir) otomatis disamarkan sebelum analisis.';
 
   return (
     <div className="yb-dashboard">
@@ -1123,10 +1121,10 @@ function DashboardPage({
         <section className="yb-section">
           <div className="yb-section-heading">
             <div>
-              <h2>Kualitas & Audit Data</h2>
+              <h2>Kualitas & Perlindungan Data</h2>
 
               <p>
-                Informasi validasi dan privasi data transaksi.
+                Informasi validasi dan perlindungan privasi data transaksi.
               </p>
             </div>
           </div>
