@@ -9,7 +9,7 @@ import {
 
 const menus = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'upload', label: 'Upload Transaksi', icon: Upload },
+  { id: 'upload', label: 'Upload Data Baru', icon: Upload },
   { id: 'analytics', label: 'Analitik Keuangan', icon: ChartNoAxesCombined },
   { id: 'forecast', label: 'Prediksi Stok', icon: Package },
   { id: 'advisor', label: 'AI Advisor', icon: Bot },
@@ -18,7 +18,6 @@ const menus = [
 function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="sidebar">
-      {/* BRAND LOGO */}
       <div className="brand">
         <div className="brand-icon">
           <img
@@ -39,7 +38,6 @@ function Sidebar({ activePage, onNavigate }) {
         </div>
       </div>
 
-      {/* MAIN NAVIGATION */}
       <div className="sidebar-section">
         <span className="sidebar-label">MENU UTAMA</span>
 
@@ -64,7 +62,6 @@ function Sidebar({ activePage, onNavigate }) {
         </nav>
       </div>
 
-      {/* SIDEBAR FOOTER */}
       <div className="sidebar-footer">
         <span>Yaboo Kopi Analytics</span>
         <small>Project A26-CS216</small>

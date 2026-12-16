@@ -65,14 +65,14 @@ function UploadPage({
       const result = await analyzePOS(selectedFile);
 
       if (result.status !== 'success') {
-        throw new Error('Backend tidak mengembalikan status sukses.');
+        throw new Error('Analisis belum berhasil. Silakan coba kembali.');
       }
 
       onAnalysisReady(result, selectedFile.name);
       setStatus('success');
     } catch (err) {
       setStatus('error');
-      setError(err.message || 'Gagal menghubungi backend.');
+      setError(err.message || 'Gagal menghubungi layanan analisis.');
     }
   }
 
@@ -141,6 +141,7 @@ function UploadPage({
             <div className="result-header">
               <div className="result-file">
                 <FileSpreadsheet size={24} />
+
                 <div>
                   <strong>{selectedFile.name}</strong>
                   <p>
@@ -176,8 +177,10 @@ function UploadPage({
         {status === 'loading' && (
           <div className="status-message">
             <span className="loader" />
-            File sedang dikirim dan diproses oleh backend.
-            Proses ini mungkin membutuhkan waktu.
+            <span>
+              File transaksi sedang diunggah dan dianalisis.
+              Proses ini mungkin membutuhkan waktu beberapa saat...
+            </span>
           </div>
         )}
 
@@ -191,7 +194,7 @@ function UploadPage({
         {status === 'success' && (
           <div className="success-message">
             <CheckCircle2 size={19} />
-            Analisis berhasil diterima dari backend.
+            Analisis berhasil diselesaikan.
             Hasilnya sudah tersedia di Dashboard.
           </div>
         )}
@@ -199,10 +202,12 @@ function UploadPage({
         {analysisData && (
           <div className="transaction-status success">
             <span className="transaction-status-dot" />
+
             <div>
               <strong>
                 Analisis terakhir: {uploadedFileName}
               </strong>
+
               <p>
                 Total omzet: Rp{' '}
                 {Number(

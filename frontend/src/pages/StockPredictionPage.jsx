@@ -34,7 +34,8 @@ function StockPredictionPage({ analysis }) {
       <div>
         <h1>Prediksi Kebutuhan Bahan</h1>
         <p style={{ color: '#777' }}>
-          Proyeksi kebutuhan belanja berdasarkan hasil Machine Learning.
+          Proyeksi kebutuhan belanja berdasarkan hasil analisis
+          data transaksi.
         </p>
 
         <div style={{ ...cardStyle, textAlign: 'center', padding: 45 }}>
@@ -85,11 +86,13 @@ function StockPredictionPage({ analysis }) {
     <div style={{ display: 'grid', gap: 24 }}>
       <header>
         <span style={{ color: '#d97736', fontSize: 12, fontWeight: 700 }}>
-          MACHINE LEARNING
+          PERENCANAAN STOK
         </span>
+
         <h1 style={{ margin: '7px 0' }}>
           Prediksi Kebutuhan Bahan
         </h1>
+
         <p style={{ color: '#777', margin: 0 }}>
           Proyeksi kebutuhan belanja bahan baku untuk 7 hari
           mendatang berdasarkan data transaksi.
@@ -138,10 +141,12 @@ function StockPredictionPage({ analysis }) {
       <section style={cardStyle}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <Package color="#d97736" size={23} />
+
           <div>
             <h2 style={{ fontSize: 18, margin: 0 }}>
               Prediksi Kebutuhan Belanja 7 Hari (ML)
             </h2>
+
             <p style={{ color: '#888', fontSize: 13 }}>
               Estimasi kebutuhan bahan berdasarkan pola transaksi dan resep.
             </p>
@@ -175,12 +180,15 @@ function StockPredictionPage({ analysis }) {
                       <td style={tdStyle}>
                         <strong>{item.nama_bahan}</strong>
                       </td>
+
                       <td style={tdStyle}>
                         {number(item.stok_prediksi_7_hari)} {item.satuan}
                       </td>
+
                       <td style={tdStyle}>
                         {currency(item.estimasi_biaya_satuan)}
                       </td>
+
                       <td style={tdStyle}>
                         <span style={{
                           ...badge,
