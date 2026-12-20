@@ -120,7 +120,48 @@ Model `gemini-3.6-flash` berhasil menghasilkan respons setelah beberapa model ka
 
 Respons yang dihasilkan mencakup ringkasan kondisi penjualan, jadwal belanja yang disarankan, estimasi anggaran, potensi penghematan grosir, dan catatan strategis.
 
-### 3. Pengujian Fallback API Timeout
+## 3. Evaluasi Model
+
+Evaluasi dilakukan pada dataset hasil *preprocessing* dan *feature engineering* (**132 hari × 68 fitur**) untuk memprediksi kebutuhan **5 bahan baku inti selama 7 hari ke depan** menggunakan metrik yang sama (`MAE`, `RMSE`, dan `R²`).
+
+> Keterangan arah metrik: **MAE** dan **RMSE** semakin kecil semakin baik `(↓)`; **R²** semakin mendekati `1` semakin baik `(↑)`.
+
+### 1. Perbandingan Rata-Rata (5 Target Bahan Baku)
+
+| Model | Mean MAE `(↓)` | Mean RMSE `(↓)` | Mean R² `(↑)` | Status |
+| :--- | :---: | :---: | :---: | :--- |
+| **Ridge** | **1.0090** | **1.3518** | **-0.7013** | **Terpilih (Baseline)** |
+| GradientBoosting | 1.3256 | 1.7294 | -1.2132 | Pembanding |
+| RandomForest | 1.3934 | 1.7704 | -1.2369 | Pembanding |
+
+*\*Nilai rata-rata (`Mean MAE` dan `Mean RMSE`) merupakan gabungan satuan campuran (`kg` dan `liter`). Rincian per bahan baku ditampilkan pada tabel berikut.*
+
+### 2. Rincian Evaluasi per Bahan Baku (Target 7 Hari)
+
+| Target Bahan Baku (7 Hari) | Ridge *(MAE / RMSE / R²)* | GradientBoosting *(MAE / RMSE / R²)* | RandomForest *(MAE / RMSE / R²)* |
+| :--- | :---: | :---: | :---: |
+| `target_kopi_kg_7d` (kg) | **0.4217** / **0.5460** / **-0.6459** | 0.5141 / 0.6766 / -1.5267 | 0.5090 / 0.6604 / -1.4072 |
+| `target_susu_liter_7d` (L) | **3.3389** / **4.5808** / **-0.4797** | 4.7883 / 6.2610 / -1.7643 | 5.1240 / 6.4690 / -1.9511 |
+| `target_krimer_kg_7d` (kg) | **0.4166** / **0.5501** / **-0.6675** | 0.4871 / 0.6568 / -1.3771 | 0.5010 / 0.6572 / -1.3799 |
+| `target_powder_aren_kg_7d` (kg) | 0.3944 / 0.5121 / -1.4166 | 0.3688 / 0.4720 / -1.0523 | **0.3536** / **0.4689** / **-1.0255** |
+| `target_sirup_liter_7d` (L) | 0.4734 / **0.5699** / **-0.2969** | **0.4695** / 0.5804 / -0.3453 | 0.4793 / 0.5965 / -0.4209 |
+
+### 3. Alasan Pemilihan Model Terbaik (`Ridge`)
+
+- **Error rata-rata paling rendah:** `Ridge` menurunkan **Mean MAE sebesar 27.6%** dibandingkan `RandomForest` (**23.9%** vs `GradientBoosting`) dan **Mean RMSE sebesar 23.6%** dibandingkan `RandomForest` (**21.8%** vs `GradientBoosting`).
+- **Unggul di bahan bervolume terbesar dan konsisten lintas bahan:** `Ridge` mencatat nilai terbaik di seluruh metrik pada `target_kopi_kg_7d`, `target_krimer_kg_7d`, dan terutama `target_susu_liter_7d` (MAE turun **1.7851 liter** dibanding `RandomForest` dan **1.4494 liter** dibanding `GradientBoosting`), serta memperoleh RMSE dan R² terbaik pada `target_sirup_liter_7d`.
+- **Pipeline seragam dengan kompromi sangat kecil:** Pada `target_powder_aren_kg_7d`, selisih MAE `Ridge` hanya **0.0408 kg** (~41 gram) dari `RandomForest`, dan pada `target_sirup_liter_7d` hanya **0.0039 liter** (~4 ml) dari `GradientBoosting`, sehingga penggunaan satu keluarga model (`Ridge`) menjaga alur produksi tetap sederhana dan stabil.
+- **Lebih tahan *overfitting* pada data terbatas:** Dengan **132 hari observasi dan 68 fitur**, regularisasi L2 pada `Ridge` lebih stabil terhadap *noise* dibandingkan model berbasis pohon (`GradientBoosting` dan `RandomForest`).
+
+### 4. Catatan Keterbatasan & Rencana Perbaikan
+
+- **Nilai `R²` masih negatif:** Ketiga model masih menghasilkan `R²` negatif (`-0.7013` pada `Ridge`) karena keterbatasan panjang data historis (132 hari), rasio jumlah fitur yang relatif besar (68 fitur), serta fluktuasi penjualan harian kedai yang tinggi. Karena itu, model saat ini diposisikan sebagai ***baseline* produksi** dan rekomendasi belanja akhir tetap perlu dicocokkan dengan sisa stok fisik.
+- **Langkah peningkatan berikutnya:** Menambah cakupan data historis (>132 hari), melakukan seleksi fitur, membandingkan hasil terhadap *naive baseline* (*moving average* 7 hari), serta mengevaluasi pendekatan model spesifik per bahan baku (khususnya untuk `target_susu_liter_7d` dan `target_powder_aren_kg_7d`).
+
+---
+*Catatan kolaborasi: Eksperimen dan pelatihan model dijalankan oleh tim Data Science (Gaida Muthmainnah & Moh. Syahril A. Kadili), sedangkan dokumentasi evaluasi serta integrasi output prediksi ke lapisan AI Advisor dikerjakan bersama tim AI Engineer (Nur Ainun & Muhammad Firmansyah).*
+
+### 4. Pengujian Fallback API Timeout
 
 Pengujian fallback dilakukan menggunakan simulasi `TimeoutError` dengan mock, tanpa mengirim permintaan ke Gemini API sungguhan.
 
