@@ -34,7 +34,7 @@ Yaboo Kopi Analytics merupakan aplikasi web dashboard yang dirancang untuk memba
 
 ## Technology Stack
 
-- **Frontend:** To be determined
+- **Frontend:** React (Vite), deployed on Vercel `https://yaboo-kopi.vercel.app/`
 - **Backend:** Python, FastAPI
 - **Data Processing:** Pandas, NumPy
 - **Machine Learning:** Scikit-learn, Statsmodels
@@ -64,7 +64,7 @@ The project does not include real-time POS integration, native mobile applicatio
 
 ## Project Status
 
-In Development — Asah 2026
+Deployed / MVP Completed — Asah 2026.
 
 ## Backend API & Deployment
 
@@ -86,7 +86,36 @@ uvicorn app.main:app --reload --port 8080
 
 Pengujian dilakukan untuk memastikan AI Procurement & Cashflow Advisor dapat memberikan rekomendasi pengadaan bahan baku berdasarkan tiga kondisi penjualan Yaboo Kopi, yaitu sepi, normal, dan ramai.
 
-### 1. Pengujian Variasi Skenario Penjualan
+## Sumber Data, Dataset, Library & API
+
+Berikut sumber seluruh data, dataset pengujian, *library*, *framework*, dan API eksternal yang digunakan pada **Yaboo Kopi Analytics**:
+
+### 1. Sumber Data & Dataset
+
+| Kategori | Item | Sumber & Keterangan | Penggunaan |
+| :--- | :--- | :--- | :--- |
+| Data Transaksi (Pribadi/Mitra) | Ekspor POS **Santai Scale** (`.csv` / `.xlsx` / `.xls`) | Data historis riil milik mitra **UMKM Yaboo Kopi** (Palu, diperoleh melalui wawancara & observasi pemilik, Kak Dani) dengan izin penggunaan untuk *capstone* Asah 2026. Empat data sensitif (nama pelanggan, no. HP, alamat, nama kasir) disamarkan otomatis; hasil *preprocessing* membentuk **132 hari × 68 fitur**. | Analitik omzet/menu & pelatihan model prediksi stok 7 hari |
+| Data Operasional Mitra | Konversi Resep / *Bill of Materials* (BOM) 5 Bahan Baku Inti | Informasi takaran operasional dari mitra Yaboo Kopi (biji kopi, susu UHT, powder gula aren, krimer, dan sirup). | Mengubah jumlah cup terjual menjadi kebutuhan bahan baku |
+| Data Simulasi Pengujian | Skenario Penjualan *Sepi, Normal, Ramai* & *Mock Timeout* | Data sintetis/simulasi internal tim (bukan data transaksi aktual mitra) untuk menguji variasi *system prompt*, respons `gemini_live`, dan mekanisme `rule_based_fallback`. | Pengujian GenAI & ketahanan API (*fallback*) |
+
+### 2. API Eksternal, Library & Framework
+
+| Kategori | Item | Sumber Resmi | Fungsi |
+| :--- | :--- | :--- | :--- |
+| Generative AI API | Google Gemini API (model `gemini-3.6-flash`) | https://ai.google.dev/ | Menghasilkan rekomendasi pengadaan, jadwal belanja & anggaran mingguan (`AI & Chat Advisor`) |
+| Bahasa & Runtime | Python | https://www.python.org/ | Bahasa utama pemrosesan data, ML, dan backend |
+| Backend & API | FastAPI | https://fastapi.tiangolo.com/ | Framework REST API (`/api/v1/analyze-pos`, `/api/v1/chat-advisor`) |
+| Validasi Skema | Pydantic | https://pydantic.dev/ | Validasi kontrak input/output JSON API |
+| ASGI Server | Uvicorn | Dokumentasi resmi Uvicorn | Menjalankan server FastAPI |
+| Pengolahan Data | Pandas | https://pandas.pydata.org/ | Data wrangling, pembersihan data & agregasi harian |
+| Komputasi Numerik | NumPy | https://numpy.org/ | Operasi numerik & rekayasa fitur |
+| Machine Learning | Scikit-learn | https://scikit-learn.org/ | Pelatihan & evaluasi model regresi (`Ridge`, `RandomForest`, `GradientBoosting`) |
+| Analisis Statistik | Statsmodels | https://www.statsmodels.org/ | Pemodelan statistik / deret waktu |
+| Frontend Web | React & Vite | https://react.dev/ (plus dokumentasi resmi Vite) | Antarmuka web dashboard, upload file, prediksi stok & chat advisor |
+| Deployment / Hosting | Railway (Backend API) & Vercel (Frontend Web) | Dokumentasi resmi masing-masing platform | Hosting produksi API (`https://yaboo-kopi-production.up.railway.app`) & aplikasi web |
+
+
+### 3. Pengujian Variasi Skenario Penjualan
 
 Pengujian menggunakan data simulasi dengan rincian berikut:
 
@@ -106,7 +135,7 @@ Hasil pengujian pemilihan system prompt:
 | Normal | Berhasil |
 | Ramai | Berhasil |
 
-### 2. Pengujian Gemini API
+### 4. Pengujian Gemini API
 
 Ketiga skenario diuji menggunakan Gemini API dengan hasil berikut:
 
@@ -161,7 +190,7 @@ Evaluasi dilakukan pada dataset hasil *preprocessing* dan *feature engineering* 
 ---
 *Catatan kolaborasi: Eksperimen dan pelatihan model dijalankan oleh tim Data Science (Gaida Muthmainnah & Moh. Syahril A. Kadili), sedangkan dokumentasi evaluasi serta integrasi output prediksi ke lapisan AI Advisor dikerjakan bersama tim AI Engineer (Nur Ainun & Muhammad Firmansyah).*
 
-### 4. Pengujian Fallback API Timeout
+### 5. Pengujian Fallback API Timeout
 
 Pengujian fallback dilakukan menggunakan simulasi `TimeoutError` dengan mock, tanpa mengirim permintaan ke Gemini API sungguhan.
 
